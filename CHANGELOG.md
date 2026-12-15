@@ -32,11 +32,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ### Changed
 
+- `tap` marks the tapped global UGen and each of its channels buffered, so ChucK code no longer needs `1 => ugen.buffered`. Unbuffered, ChucK reports a successful read and returns zeros, which left the README's own tap example silent. The flag is set on the first audio block that finds the UGen, so a UGen created after `tap` is covered too. Existing `buffered` calls are harmless.
+
 - `shred add <id>` is now `shred add <id> <name>`.
 
 - The Windows job in `build.yml` runs `ck_code_tests` and `ck_shreds_tests` after the build; `make test` covers them on macOS.
 
 ### Fixed
+
+- Fixed an untyped two-number message, `name 0 7`, writing the global array twice: once as `[0, 7]`, then element 0 as 7, giving `[7, 7]`. Every untyped list of numbers now sets the whole array, typed by its first element. An indexed write is `set int[i] name 0 7`, which a list could not express without ambiguity. A list starting with a symbol, other than `name key value`, is now an error rather than ignored.
+
+- An untyped value sent to a global declared with another type now warns, once per name and type, naming the `set` form. ChucK keeps one map per type, so an int box wired to a float global wrote a second, unread int of the same name, and the float kept its value. The check is in `globalset.cpp`, which `bind_test` covers.
+
+- Fixed `patchers/contrib/highharmonics2/fmenv.ck` hanging the VM when run before its globals were set: a 0 ms envelope and gap made its loop never advance time. It now sets audible defaults and waits at least 1 ms per note.
 
 - `add` and `replace` sporked on the main thread through `process_msg`, so they could change the shreduler while the audio thread was computing it. The shred watcher then also wrote to the reply queue, which has one producer, from a second thread. `add` now uses a deferred spork and `replace` is queued, so both take effect on the next audio block.
 

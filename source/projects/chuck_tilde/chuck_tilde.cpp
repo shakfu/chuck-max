@@ -29,6 +29,8 @@
 #include "maxclock.h"
 #include "maxin.h"
 #include "maxbuffer.h"
+#include "globalset.h"
+#include "tapbuf.h"
 #include "maxsend.h"
 #include "shredlist.h"
 
@@ -1016,6 +1018,20 @@ void ck_warn(t_ck* x, const char* fmt, ...)
     object_warn((t_object*)x, "[warn] %s", msg);
 }
 
+// an untyped set aimed at a global of another type (see globalset.h)
+static void ck_globalset_warn(void* ctx, const char* name, const char* sent,
+                              const char* declared)
+{
+    std::string d = declared;
+    if (d == "int" || d == "float" || d == "string") {
+        ck_warn((t_ck*)ctx, "%s is a %s global, so the %s was not set: "
+                "use 'set %s %s <value>'", name, declared, sent, declared, name);
+    } else {
+        ck_warn((t_ck*)ctx, "%s is a %s global, so the %s was not set",
+                name, declared, sent);
+    }
+}
+
 void ck_info(t_ck* x, const char* fmt, ...)
 {
     if (x->verbose >= 1) {
@@ -1857,10 +1873,6 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
 {
     t_atom atoms[128];
 
-    // TODO:
-    //  - should check set op (true if succeed)
-    //  - handle case of 2 length array (maybe)
-
     if (s == gensym("") || argc == 0) {
         goto error;
     }
@@ -1903,12 +1915,16 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
         case A_FLOAT: {
             float p_float = atom_getfloat(argv);
             ck_debug(x, (char*)"param %s: %f", s->s_name, p_float);            
+            globalset_check(x->chuck->vm()->globals_manager(), s->s_name,
+                            "float", ck_globalset_warn, x);
             x->chuck->vm()->globals_manager()->setGlobalFloat(s->s_name, p_float);
             break;
         }
         case A_LONG: {
             long p_long = atom_getlong(argv);
             ck_debug(x, "param %s: %ld", s->s_name, (long)p_long);
+            globalset_check(x->chuck->vm()->globals_manager(), s->s_name,
+                            "int", ck_globalset_warn, x);
             x->chuck->vm()->globals_manager()->setGlobalInt(s->s_name, p_long);
             break;
         }
@@ -1918,6 +1934,8 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
                 goto error;
             }
             ck_debug(x, (char*)"param %s: %s", s->s_name, p_sym->s_name);
+            globalset_check(x->chuck->vm()->globals_manager(), s->s_name,
+                            "string", ck_globalset_warn, x);
             x->chuck->vm()->globals_manager()->setGlobalString(s->s_name, p_sym->s_name);
             break;
         }
@@ -1926,7 +1944,11 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
             break;
         }
 
-    } else { // type is a list
+    } else if (argv->a_type == A_LONG || argv->a_type == A_FLOAT) {
+        // <param-name> <v1> <v2> ...: a number list always sets the whole
+        // array, typed by its first element. an indexed write is
+        // 'set int[i] <name> <index> <value>'; treating two numbers as index +
+        // value as well made 'x 0 7' write [7, 7]
 
         if (argv->a_type == A_LONG) { // list of longs
             t_atom_long* long_array = (t_atom_long*)sysmem_newptr(sizeof(t_atom_long) * argc);
@@ -1940,7 +1962,7 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
         }
 
         else if (argv->a_type == A_FLOAT) { // list of doubles
-            double* float_array = (double*)sysmem_newptr(sizeof(double*) * argc);
+            double* float_array = (double*)sysmem_newptr(sizeof(double) * argc);
             for (int i = 0; i < argc; i++) {
                 // ck_info(x, (char*)"i: %d -> %d ", i, atom_getfloat(argv + i));
                 float_array[i] = atom_getfloat(argv + i);
@@ -1949,54 +1971,33 @@ t_max_err ck_anything(t_ck* x, t_symbol* s, long argc, t_atom* argv)
                 s->s_name, float_array, argc);
             sysmem_freeptr(float_array);
         }
-    }
 
-    if (argc == 2) {                  // <param-name> <index|key> <value
-        if (argv->a_type == A_LONG) { // int index
-            long index = atom_getlong(argv);
+    } else if (argc == 2 && argv->a_type == A_SYM) { // <param-name> <key> <value>
+        t_symbol* key = atom_getsym(argv);
 
-            switch ((argv + 1)->a_type) { // really argv[1]
-            case A_FLOAT: {
-                float p_float = atom_getfloat(argv + 1);
-                x->chuck->vm()->globals_manager()->setGlobalFloatArrayValue(
-                    s->s_name, index, p_float);
-                break;
-            }
-            case A_LONG: {
-                long p_long = atom_getlong(argv + 1);
-                x->chuck->vm()->globals_manager()->setGlobalIntArrayValue(
-                    s->s_name, index, p_long);
-                break;
-            }
-            default:
-                goto error;
-                break;
-            }
-
-        } else if (argv->a_type == A_SYM) { // key/value
-            t_symbol* key = atom_getsym(argv);
-
-            switch ((argv + 1)->a_type) { // really argv[1]
-            case A_FLOAT: {
-                float p_float = atom_getfloat(argv + 1);
-                x->chuck->vm()
-                    ->globals_manager()
-                    ->setGlobalAssociativeFloatArrayValue(
-                        s->s_name, key->s_name, p_float);
-                break;
-            }
-            case A_LONG: {
-                long p_long = atom_getlong(argv + 1);
-                x->chuck->vm()
-                    ->globals_manager()
-                    ->setGlobalAssociativeIntArrayValue(s->s_name, key->s_name, p_long);
-                break;
-            }
-            default:
-                goto error;
-                break;
-            }
+        switch ((argv + 1)->a_type) { // really argv[1]
+        case A_FLOAT: {
+            float p_float = atom_getfloat(argv + 1);
+            x->chuck->vm()
+                ->globals_manager()
+                ->setGlobalAssociativeFloatArrayValue(
+                    s->s_name, key->s_name, p_float);
+            break;
         }
+        case A_LONG: {
+            long p_long = atom_getlong(argv + 1);
+            x->chuck->vm()
+                ->globals_manager()
+                ->setGlobalAssociativeIntArrayValue(s->s_name, key->s_name, p_long);
+            break;
+        }
+        default:
+            goto error;
+            break;
+        }
+
+    } else {
+        goto error;
     }
 
     return MAX_ERR_NONE;
@@ -3492,6 +3493,7 @@ void ck_perform64(t_ck* x, t_object* dsp64, double** ins, long numins,
             if (ugen_name != gensym("")) {
                 long nchans = x->tap_ugen_nchans[chan];
                 t_CKBOOL success;
+                tapbuf_enable(x->chuck->vm()->globals_manager(), ugen_name->s_name);
 
                 if (nchans > 1) {
                     // multichannel UGen: fetch every channel once, on the outlet

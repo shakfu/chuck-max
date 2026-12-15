@@ -26,6 +26,11 @@ global int   gapTimeMs;
 global float revMix;
 dur T;
 
+// defaults: at 0 the envelope and gap are 0 ms, and the loop below never
+// advances time, which hangs the VM
+220 => carFreq; 0.5 => carGain; 2 => harmonicity; 3 => modIndex;
+300 => envDurMs; 100 => gapTimeMs;
+
 // reverb mix is not dynamic - set from Max only on "run"
 r.mix(revMix);
 
@@ -37,7 +42,7 @@ while( true )
     car.gain(carGain);
     car.freq() * harmonicity => mod.freq;
     mod.freq() * modIndex => mod.gain;
-    envDurMs::ms => T;
+    Math.max( envDurMs, 1 )::ms => T;
     T => env.duration;
 
 	env.keyOn();

@@ -11,6 +11,8 @@
 #include "maxbuffer.h"
 #include "maxsend.h"
 #include "shredlist.h"
+#include "globalset.h"
+#include "tapbuf.h"
 
 #include <cmath>
 #include <cstdio>
@@ -1364,6 +1366,109 @@ static void test_host_msg_overloads()
     CHECK(!rig.ck->compileCode("string s[1]; Host.msg(\"g\", s);"));
 }
 
+
+//-----------------------------------------------------------------------------
+// untyped global sets (globalset.h)
+
+struct SetWarning {
+    std::string name, sent, declared;
+};
+
+static std::vector<SetWarning> g_set_warnings;
+
+static void record_set_warning(void*, const char* name, const char* sent,
+                               const char* declared)
+{
+    g_set_warnings.push_back({name, sent, declared});
+}
+
+static t_CKINT g_got_int;
+
+static void got_int(t_CKINT v) { g_got_int = v; }
+
+// as ck_anything sends it: the check, then the set
+static void untyped_set(Chuck_Globals_Manager* gm, const char* name,
+                        const char* type, double v, const char* s = NULL)
+{
+    globalset_check(gm, name, type, record_set_warning, NULL);
+    if (s) gm->setGlobalString(name, s);
+    else if (std::string(type) == "int") gm->setGlobalInt(name, (t_CKINT)v);
+    else gm->setGlobalFloat(name, v);
+}
+
+// a set of the wrong type warns with the declared type, once per name and
+// type. the stray container it leaves must not make a later correct set warn.
+// the declared int keeps its value, which is why the warning is needed
+static void test_globalset_warns_on_type_mismatch()
+{
+    g_set_warnings.clear();
+    ChucK* ck = make_chuck(false);
+    Chuck_Globals_Manager* gm = ck->vm()->globals_manager();
+    CHECK(ck->compileCode("global int count; global float level; "
+                          "global string label; 3 => count; "
+                          "while (true) 1::ms => now;"));
+    run_block(ck);
+
+    untyped_set(gm, "count", "float", 5.0);   // warns: int
+    untyped_set(gm, "count", "float", 6.0);   // same mistake: silent
+    untyped_set(gm, "level", "int", 2);       // warns: float
+    untyped_set(gm, "level", "float", 0.5);   // correct, stray int exists
+    untyped_set(gm, "label", "string", 0, "hi");
+    untyped_set(gm, "undeclared", "float", 1.0);
+    gm->getGlobalInt("count", got_int);
+    run_block(ck);
+
+    CHECK(g_set_warnings.size() == 2);
+    if (g_set_warnings.size() == 2) {
+        CHECK(g_set_warnings[0].name == "count");
+        CHECK(g_set_warnings[0].sent == "float");
+        CHECK(g_set_warnings[0].declared == "int");
+        CHECK(g_set_warnings[1].name == "level");
+        CHECK(g_set_warnings[1].sent == "int");
+        CHECK(g_set_warnings[1].declared == "float");
+    }
+    CHECK(g_got_int == 3);
+    delete ck;
+}
+
+//-----------------------------------------------------------------------------
+// tap outlets (tapbuf.h)
+
+static bool any_nonzero(const SAMPLE* b, int n)
+{
+    for (int i = 0; i < n; i++) {
+        if (b[i] != 0) return true;
+    }
+    return false;
+}
+
+// unbuffered, chuck reports success and reads zeros, which is why tap
+// outlets were silent; tapbuf_enable buffers a UGen and each of its channels
+static void test_tapbuf_enables_capture()
+{
+    ChucK* ck = make_chuck(false);
+    Chuck_Globals_Manager* gm = ck->vm()->globals_manager();
+    CHECK(ck->compileCode("global SinOsc s => blackhole; global Pan2 p; "
+                          "s => p => blackhole; while (true) 1::ms => now;"));
+    run_block(ck);
+    SAMPLE buf[FRAMES * 2] = {0};
+
+    CHECK(gm->getGlobalUGenSamples("s", buf, FRAMES));
+    CHECK(!any_nonzero(buf, FRAMES));
+
+    tapbuf_enable(gm, "s");
+    tapbuf_enable(gm, "p");
+    tapbuf_enable(gm, "missing");  // no such UGen: nothing to do
+    run_block(ck);
+
+    CHECK(gm->getGlobalUGenSamples("s", buf, FRAMES));
+    CHECK(any_nonzero(buf, FRAMES));
+    CHECK(gm->getGlobalUGenSamplesMulti("p", buf, FRAMES, 2));
+    CHECK(any_nonzero(buf, FRAMES));           // left
+    CHECK(any_nonzero(buf + FRAMES, FRAMES));  // right
+    delete ck;
+}
+
 // the chuck CLI in 'make test' cannot compile these: it binds no host classes
 static void test_max_examples_compile()
 {
@@ -1647,6 +1752,9 @@ int main()
     test_add_code_named();
     test_replace_code_keeps_id();
     test_finished_shred_not_replaced();
+
+    test_globalset_warns_on_type_mismatch();
+    test_tapbuf_enables_capture();
 
     test_max_examples_compile();
 

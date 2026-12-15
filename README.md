@@ -232,7 +232,7 @@ Once a shred is running you can change its parameters by sending values from Max
 
 You change a global variable by sending a `<variable-name> <value>` message to a `chuck~` instance where the `value` can be an `int`, `float`, `string`, `array of ints` or `floats`, etc. You can also trigger events by sending `sig` or signal messages, `broadcast` messages as per the above table.
 
-*Note*: You can't use the ChucK types of `dur` or `time` in Max. Also, while in the above case, the Max msg seems untyped, it must match the type of the chuck global variable. So if you connect a Max number or flownum object to a message box, it needs to match the type of the global variable (int/float).
+*Note*: You can't use the ChucK types of `dur` or `time` in Max. Also, while in the above case, the Max msg seems untyped, it must match the type of the chuck global variable. So if you connect a Max number or flonum object to a message box, it needs to match the type of the global variable (int/float); on a mismatch the value is not set and `chuck~` warns. A list of numbers, `<name> v1 v2 ...`, sets a whole array; to set one element, use `set int[i]` or `set float[i]`.
 
 See `help/chuck~.maxhelp` and patchers in the `patchers/tests` directory for a demonstration of current features.
 
@@ -496,14 +496,14 @@ Outlet numbers are 1-based. Cleared outlets emit silence.
 
 A UGen with more than one channel, such as `Pan2`, can fill a run of consecutive outlets. `tap 2 stereo 2` assigns both channels of the global `stereo` to tap outlets 2 and 3.
 
-The channel count must match the UGen's own channel count exactly, otherwise the read fails and those outlets emit silence. Note also that each sub-channel needs its own `buffered` flag, as the parent's does not propagate:
+The channel count must match the UGen's own channel count exactly, otherwise the read fails and those outlets emit silence.
 
 ```chuck
 global Pan2 stereo;
 SinOsc src => stereo;
-1 => stereo.chan(0).buffered;
-1 => stereo.chan(1).buffered;
 ```
+
+ChucK records a global UGen's samples only when the UGen is buffered. `chuck~` sets that flag on a tapped UGen and each of its channels, so ChucK code needs no `buffered` call.
 
 ### VM Parameter Querying
 

@@ -255,7 +255,7 @@ Existing routes already carry signals:
 | Audio out | `dac` channels map to signal outlets. `[chuck~ 8]` gives 8. |
 | CV out | Same `dac` channels. CV is an ordinary Max signal. `dac` does not block DC, so `Step s => dac.chan(3)` holds a constant. Inferred, not tested. Needs a DC-coupled interface. |
 | Audio/CV in | `adc` channels map to signal inlets. |
-| Signals off `dac` | `@ntap N` outlets read `global` UGens with `buffered` set. `ck_perform64` reads them in the same block via `getGlobalUGenSamples[Multi]`. |
+| Signals off `dac` | `@ntap N` outlets read `global` UGens, which `tapbuf_enable` marks buffered. `ck_perform64` reads them in the same block via `getGlobalUGenSamples[Multi]`. |
 
 `bind()` can also register UGens, through `add_ugen_func` and
 `add_ugen_funcf` (`chuck_dl.h`). The tick function runs inside

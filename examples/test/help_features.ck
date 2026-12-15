@@ -38,19 +38,15 @@ global Event tick;
 global SawOsc mono;
 freq => mono.freq;
 levels[0] => mono.gain;
-1 => mono.buffered;         // required for sample tapping
 
 // --- stereo global UGen: 'tap 2 stereo 2' ---------------------------------
 // Pan2 has two channels, so it can fill a pair of adjacent tap outlets.
-// each sub-channel needs its own buffered flag; the parent flag does not
-// propagate to the channels that getGlobalUGenSamplesMulti() reads
+// chuck~ buffers a tapped UGen and its channels, so no 'buffered' call
 
 global Pan2 stereo;
 TriOsc src => stereo;       // a different timbre, to tell the two apart
 330.0 => src.freq;
 0.25 => src.gain;
-1 => stereo.chan(0).buffered;
-1 => stereo.chan(1).buffered;
 
 // --- audible output -------------------------------------------------------
 
