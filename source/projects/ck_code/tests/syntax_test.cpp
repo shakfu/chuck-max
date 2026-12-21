@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
-/* syntax_test.cpp -- ck_syntax: highlight roles, brackets, indentation, spans. */
+/* syntax_test.cpp -- CkSyntax: highlight roles, brackets, indentation, spans. */
 
 #include "test.h"
 
 #include "ck_syntax.h"
 
+#include "mxcode/core/palette.h"
+
 using namespace ckc;
+using namespace mxc;
 using std::string;
 
 namespace {
@@ -13,7 +16,7 @@ namespace {
 int rev = 0;
 
 /* Role of the token covering the first occurrence of `needle` (after `from`). */
-string role(Syntax &s, const string &text, const string &needle, size_t from = 0) {
+string role(CkSyntax &s, const string &text, const string &needle, size_t from = 0) {
 	s.update(text, ++rev);
 	const size_t at = text.find(needle, from);
 	if (at == string::npos)
@@ -29,8 +32,8 @@ string role(Syntax &s, const string &text, const string &needle, size_t from = 0
 		if (t.col <= col && col < t.col + t.length) {
 			/* the whole needle must sit in one token */
 			if (col + (int)needle.size() > t.col + t.length)
-				return string("<split>") + token_type_name(t.type);
-			return token_type_name(t.type);
+				return string("<split>") + role_name(t.role);
+			return role_name(t.role);
 		}
 	return "<none>";
 }
@@ -38,12 +41,12 @@ string role(Syntax &s, const string &text, const string &needle, size_t from = 0
 } // namespace
 
 TEST(syntax_query_compiles) {
-	Syntax s;
-	CHECK(s.query_ok());
+	CkSyntax s;
+	CHECK_EQ(s.query_error(), 0);
 }
 
 TEST(syntax_tokens_cover_lines) {
-	Syntax s;
+	CkSyntax s;
 	const string text = "SinOsc s => dac;\n\n  // note\nwhile (true) 1::second => now;";
 	s.update(text, 1);
 	CHECK(!s.has_error());
@@ -62,24 +65,24 @@ TEST(syntax_tokens_cover_lines) {
 }
 
 TEST(syntax_roles) {
-	Syntax s;
+	CkSyntax s;
 	const string a = "SinOsc s => Gain g => dac;";
-	CHECK_EQ(role(s, a, "SinOsc"), string("class"));
+	CHECK_EQ(role(s, a, "SinOsc"), string("type"));
 	CHECK_EQ(role(s, a, "=>"), string("operator"));
 	CHECK_EQ(role(s, a, "dac"), string("builtin"));
-	CHECK_EQ(role(s, a, "s", 7), string("default"));
+	CHECK_EQ(role(s, a, "s", 7), string("text"));
 
 	const string f = "fun void tick(int n) { <<< n >>>; }";
 	CHECK_EQ(role(s, f, "fun"), string("keyword"));
-	CHECK_EQ(role(s, f, "void"), string("class"));
+	CHECK_EQ(role(s, f, "void"), string("type"));
 	CHECK_EQ(role(s, f, "tick"), string("function"));
-	CHECK_EQ(role(s, f, "int"), string("class"));
+	CHECK_EQ(role(s, f, "int"), string("type"));
 	CHECK_EQ(role(s, f, "{"), string("bracket"));
 	CHECK_EQ(role(s, f, "<<<"), string("bracket"));
 
 	const string c = "tick(n); s.gain(0.5);";
 	CHECK_EQ(role(s, c, "tick"), string("function"));
-	CHECK_EQ(role(s, c, "n)"), string("<split>default")); /* an argument, not the callee */
+	CHECK_EQ(role(s, c, "n)"), string("<split>text")); /* an argument, not the callee */
 	CHECK_EQ(role(s, c, "gain"), string("function"));
 	CHECK_EQ(role(s, c, "0.5"), string("number"));
 
@@ -92,16 +95,16 @@ TEST(syntax_roles) {
 	CHECK_EQ(role(s, t, "spork"), string("keyword"));
 
 	const string m = "this.x; me.yield(); super.go();";
-	CHECK_EQ(role(s, m, "this"), string("self"));
-	CHECK_EQ(role(s, m, "me"), string("self"));
-	CHECK_EQ(role(s, m, "super"), string("self"));
+	CHECK_EQ(role(s, m, "this"), string("special"));
+	CHECK_EQ(role(s, m, "me"), string("special"));
+	CHECK_EQ(role(s, m, "super"), string("special"));
 
 	const string d = "@import \"Foo\";\nclass Bar extends Object { }";
-	CHECK_EQ(role(s, d, "@import"), string("directive"));
+	CHECK_EQ(role(s, d, "@import"), string("meta"));
 	CHECK_EQ(role(s, d, "\"Foo\""), string("string"));
 	CHECK_EQ(role(s, d, "class"), string("keyword"));
-	CHECK_EQ(role(s, d, "Bar"), string("class"));
-	CHECK_EQ(role(s, d, "Object"), string("class"));
+	CHECK_EQ(role(s, d, "Bar"), string("type"));
+	CHECK_EQ(role(s, d, "Object"), string("type"));
 
 	const string n = "0x1f => int h; 1.5e3 => float f; #(1,2) => complex z;";
 	CHECK_EQ(role(s, n, "0x1f"), string("number"));
@@ -115,7 +118,7 @@ TEST(syntax_roles) {
 }
 
 TEST(syntax_incremental) {
-	Syntax s;
+	CkSyntax s;
 	s.update("1 => int a;", 1);
 	CHECK_EQ(s.parses(), 1);
 	s.update("1 => int a;", 1); /* same revision */
@@ -125,12 +128,12 @@ TEST(syntax_incremental) {
 	CHECK_EQ(s.text(), string("1 => int ab;"));
 	string out;
 	for (const Token &t : s.tokens(0))
-		out += token_type_name(t.type) + string(1, ' ');
-	CHECK(out.find("class") != string::npos);
+		out += role_name(t.role) + string(1, ' ');
+	CHECK(out.find("type") != string::npos);
 }
 
 TEST(syntax_brackets) {
-	Syntax s;
+	CkSyntax s;
 	const string a = "foo(bar[1]);";
 	s.update(a, 1);
 	BracketMatch m = s.match_bracket(3); /* before ( */
@@ -162,7 +165,7 @@ TEST(syntax_brackets) {
 }
 
 TEST(syntax_indent) {
-	Syntax s;
+	CkSyntax s;
 	auto at_end = [&](const string &t) {
 		s.update(t, ++rev);
 		return s.indent_at((int)t.size(), 4);
@@ -180,7 +183,7 @@ TEST(syntax_indent) {
 }
 
 TEST(syntax_reindent) {
-	Syntax s;
+	CkSyntax s;
 	string t = "while (true) {\n    1::ms => now;\n    }";
 	s.update(t, ++rev);
 	CHECK_EQ(s.reindent_at((int)t.size(), 4), 0);
@@ -193,7 +196,7 @@ TEST(syntax_reindent) {
 }
 
 TEST(syntax_eval_span) {
-	Syntax s;
+	CkSyntax s;
 	const string doc = "fun void f() {\n  1;\n}\na; b;\n\nc;";
 	s.update(doc, ++rev);
 	EvalSpan e = s.eval_span(0, 0, 0, EvalModeDocument);
@@ -219,4 +222,20 @@ TEST(syntax_eval_span) {
 
 	s.update("", ++rev);
 	CHECK(!s.eval_span(0, 0, 0, EvalModeDocument).has_value());
+}
+
+TEST(syntax_eval_span_line) {
+	CkSyntax s;
+	const string doc = "fun void f() {\n  1;\n}";
+	s.update(doc, ++rev);
+	const EvalSpan e = s.eval_span((int)doc.find("1;"), 0, 0, EvalModeLine);
+	CHECK_EQ(doc.substr((size_t)e.start, (size_t)(e.end - e.start)), string("  1;")); /* the line, not the function */
+}
+
+TEST(syntax_errors) {
+	CkSyntax s;
+	s.update("SinOsc s => dac;\nwhile (true) 1::second => now;", ++rev);
+	CHECK(s.errors().empty());
+	s.update("SinOsc s => ;", ++rev);
+	CHECK(!s.errors().empty());
 }

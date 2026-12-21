@@ -3,7 +3,7 @@
 
 #include "test.h"
 
-#include "core/shreds.h"
+#include "shreds.h"
 
 using namespace ckc;
 

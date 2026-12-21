@@ -606,12 +606,13 @@ Two UI objects work with `chuck~` through its messages and reply outlet. Both ne
 
 | Key (Ctrl for Cmd on Windows)  | Action                                          |
 | :----------------------------- | :---------------------------------------------- |
-| Cmd-Return                     | add the buffer, or the selection, as a new shred |
-| Shift-Return                   | add the top-level statements on the caret's line |
-| Cmd-\ or Cmd-Shift-Return     | replace this box's latest shred                 |
+| Cmd-Shift-Return               | add the selection, else the buffer, as a new shred |
+| Cmd-Return                     | add the selection, else the top-level statements on the caret's line |
+| Shift-Return                   | add the selection, else the caret's line        |
+| Cmd-\                          | replace this box's latest shred with the buffer |
 | Cmd-Backspace                  | remove this box's latest shred                  |
 
-A box owns the shreds named after it: `@shredname`, else the `@file` name, else `untitled-<n>.ck`. Boxes with the same name share shreds. Without the reply cord the box cannot learn its shred ids, so replace adds and remove has nothing to remove. The text is saved in the patcher; `@file` reads and (with `@autowrite`) writes a `.ck` file.
+A box owns the shreds named after it: `@shredname`, else the `@file` name, else `untitled-<n>.ck`. Boxes with the same name share shreds. Without the reply cord the box cannot learn its shred ids, so replace adds and remove has nothing to remove. The text is saved in the patcher. `@file` names a `.ck` file, absolute or in the Max search path: when found at load it is read in place of the saved text, and `@autowrite` writes it.
 
 `ck_shreds` lists every shred in the VM with its id, name and elapsed time, and a button that sends `remove <id>`. It polls with `shreds dump` every `@interval` ms (default 1000) and updates on `shred add` and `shred remove` in between.
 

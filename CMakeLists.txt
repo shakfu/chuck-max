@@ -79,6 +79,15 @@ message(STATUS "local_prefix: ${local_prefix}")
 
 include(${CMAKE_SOURCE_DIR}/source/scripts/cmake/fn_add_chugin.cmake)
 
+# mx-code: editor library for ck_code. Added before the project loop, which
+# skips thirdparty/, so mxcode_add_external exists for ck_code.
+set(MXCODE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/source/thirdparty/mx-code CACHE PATH "mx-code checkout")
+if (NOT EXISTS ${MXCODE_DIR}/cmake/mxcode.cmake)
+    message(FATAL_ERROR "mx-code not found at ${MXCODE_DIR}: run make setup")
+endif ()
+set(MAX_SDK_BASE ${CMAKE_CURRENT_SOURCE_DIR}/source/max-sdk-base)
+add_subdirectory(${MXCODE_DIR} mx-code)
+
 MACRO(SUBDIRLIST result curdir)
   FILE(GLOB children RELATIVE ${curdir} ${curdir}/*)
   SET(dirlist "")
@@ -92,6 +101,7 @@ ENDMACRO()
 
 # Generate a project for every folder in the "source/category" folder
 SUBDIRLIST(CATEGORY_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/source)
+list(REMOVE_ITEM CATEGORY_DIRS thirdparty)
 foreach (cat_dir ${CATEGORY_DIRS})
   SUBDIRLIST(PROJECT_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/source/${cat_dir})
   foreach (project_dir ${PROJECT_DIRS})

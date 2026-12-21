@@ -20,6 +20,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+### Changed
+
+- `ck_code` is rebuilt on [mx-code](https://github.com/shakfu/mx-code), a submodule at `source/thirdparty/mx-code`, which supplies the editor and the Max box; `ck_code` keeps the ChucK syntax rules and shred ownership. Its sources are a copy of `ck_code` in [mx-code-adapters](https://github.com/shakfu/mx-code-adapters). The grammar moved to `source/thirdparty/tree-sitter-chuck`.
+
+- `ck_code` keys follow the mx-code editors: Cmd-Shift-Return adds the buffer (was Cmd-Return), Cmd-Return adds the block (was Shift-Return), Shift-Return adds the line, and Cmd-\ alone replaces (Cmd-Shift-Return no longer does).
+
+- `ck_code` `@file` is found in the Max search path, and a file found at load wins over the text saved in the patcher.
+
 ### Added
 
 - Added `shreds dump`, answered out the reply outlet as `shred dump <id> <name> <elapsed> ...`, one triple per shred, `<elapsed>` in seconds of VM time. The snapshot is taken on the audio thread between `run()` calls, or on the main thread while DSP is off. It lists at most 256 shreds and warns when more are running. An object whose perform routine is not called while DSP is on (for example, a disabled `poly~` voice) never answers.

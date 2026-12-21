@@ -52,14 +52,14 @@
                                     "numinlets": 1,
                                     "numoutlets": 0,
                                     "patching_rect": [ 20.0, 45.0, 806.0, 47.0 ],
-                                    "text": "Turn on audio, click into the editor and press Cmd-Return. ck_code sends 'addcode <name> <code>', 'replacecode <id> <name> <code>' and 'remove <id>' to chuck~. It learns which shreds it owns from chuck~'s reply outlet, which must be connected back into its inlet. The title bar counts them."
+                                    "text": "Turn on audio, click into the editor and press Cmd-Shift-Return. ck_code sends 'addcode <name> <code>', 'replacecode <id> <name> <code>' and 'remove <id>' to chuck~. It learns which shreds it owns from chuck~'s reply outlet, which must be connected back into its inlet. The title bar counts them."
                                 }
                             },
                             {
                                 "box": {
                                     "ck_code_caret": 0,
                                     "ck_code_scroll": 0.0,
-                                    "ck_code_text": "// cmd-ret: add as a new shred\nSinOsc s => ADSR e => dac;\ne.set(5::ms, 80::ms, 0.2, 200::ms);\n0.3 => s.gain;\n[60, 63, 67, 70, 72] @=> int notes[];\nwhile (true) {\n    Std.mtof(notes[Math.random2(0, 4)]) => s.freq;\n    e.keyOn();\n    150::ms => now;\n    e.keyOff();\n    100::ms => now;\n}\n",
+                                    "ck_code_text": "// cmd-shift-ret: add as a new shred\nSinOsc s => ADSR e => dac;\ne.set(5::ms, 80::ms, 0.2, 200::ms);\n0.3 => s.gain;\n[60, 63, 67, 70, 72] @=> int notes[];\nwhile (true) {\n    Std.mtof(notes[Math.random2(0, 4)]) => s.freq;\n    e.keyOn();\n    150::ms => now;\n    e.keyOff();\n    100::ms => now;\n}\n",
                                     "file": "",
                                     "id": "ed",
                                     "maxclass": "ck_code",
@@ -89,7 +89,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 0,
                                     "patching_rect": [ 559.0, 172.0, 336.0, 181.0 ],
-                                    "text": "Cmd-Return: add the buffer, or the selection, as a new shred\n\nShift-Return: add the top-level statements on the caret's line\n\nCmd-\\ or Cmd-Shift-Return: replace this box's latest shred\n\nCmd-Backspace: remove this box's latest shred\n\nTab: complete a word; Shift-Tab: outdent\n\nCmd-Z / Cmd-Shift-Z: undo / redo\n\nRight-click: save to or load from a .ck file"
+                                    "text": "Cmd-Shift-Return: add the selection, else the buffer, as a new shred\n\nCmd-Return: add the selection, else the top-level statements on the caret's line\n\nShift-Return: add the selection, else the caret's line\n\nCmd-\\: replace this box's latest shred\n\nCmd-Backspace: remove this box's latest shred\n\nTab: complete a word; Shift-Tab: outdent\n\nCmd-Z / Cmd-Shift-Z: undo / redo\n\nRight-click: save to or load from a .ck file"
                                 }
                             },
                             {

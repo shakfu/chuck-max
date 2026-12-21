@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /* shreds.cpp -- see shreds.h. */
 
-#include "core/shreds.h"
+#include "shreds.h"
 
 #include <algorithm>
 

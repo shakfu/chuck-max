@@ -36,10 +36,10 @@ else ()
 endif ()
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../max-sdk-base/script/max-posttarget.cmake)
 
-# The harness (test.h, main.cpp) is ck_code's.
-set(CK_CODE_TESTS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../ck_code/tests)
-add_executable(ck_shreds_tests ${CK_CODE_TESTS_DIR}/main.cpp tests/table_test.cpp)
-target_include_directories(ck_shreds_tests PRIVATE ${CK_CODE_TESTS_DIR})
+# The harness (test.h, main.cpp) is mxcode's.
+get_property(MXCODE_TESTS_DIR GLOBAL PROPERTY MXCODE_TESTS_DIR)
+add_executable(ck_shreds_tests ${MXCODE_TESTS_DIR}/main.cpp tests/table_test.cpp)
+target_include_directories(ck_shreds_tests PRIVATE ${MXCODE_TESTS_DIR})
 target_link_libraries(ck_shreds_tests PRIVATE ck_shreds_core)
 target_compile_options(ck_shreds_tests PRIVATE ${CK_SHREDS_WARN})
 set_target_properties(ck_shreds_tests PROPERTIES

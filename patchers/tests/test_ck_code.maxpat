@@ -43,7 +43,7 @@
                     "outlettype": [ "" ],
                     "patching_rect": [ 20.0, 95.0, 470.0, 300.0 ],
                     "shredname": "arp.ck",
-                    "ck_code_text": "// cmd-ret: add as a new shred    shift-ret: add the block under the caret\n// cmd-\\ : replace this box's latest shred    cmd-bksp: remove it\nSinOsc s => ADSR e => dac;\ne.set(5::ms, 80::ms, 0.2, 200::ms);\n0.3 => s.gain;\n\n[60, 63, 67, 70, 72] @=> int notes[];\nwhile (true) {\n    Std.mtof(notes[Math.random2(0, notes.size() - 1)]) => s.freq;\n    e.keyOn();\n    150::ms => now;\n    e.keyOff();\n    100::ms => now;\n}\n"
+                    "ck_code_text": "// cmd-shift-ret: add as a new shred    cmd-ret: add the block under the caret\n// cmd-\\ : replace this box's latest shred    cmd-bksp: remove it\nSinOsc s => ADSR e => dac;\ne.set(5::ms, 80::ms, 0.2, 200::ms);\n0.3 => s.gain;\n\n[60, 63, 67, 70, 72] @=> int notes[];\nwhile (true) {\n    Std.mtof(notes[Math.random2(0, notes.size() - 1)]) => s.freq;\n    e.keyOn();\n    150::ms => now;\n    e.keyOff();\n    100::ms => now;\n}\n"
                 }
             },
             {
