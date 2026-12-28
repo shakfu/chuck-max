@@ -28,12 +28,12 @@ on:
       macos_runner:
         type: choice
         description: macOS runner
-        default: macos-14
+        default: macos-15
         required: true
         options:
-          - macos-14
           - macos-15
           - macos-15-intel
+          - macos-26
           - macos-latest
       windows_runner:
         type: choice
@@ -50,6 +50,9 @@ jobs:
   macos:
     if: inputs.all_variants || inputs.macos_variant != 'none'
     runs-on: ${{ inputs.macos_runner }}
+    env:
+      # match CMakeLists.txt; the third-party library scripts set no target
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
     strategy:
       fail-fast: false
       matrix:

@@ -55,11 +55,14 @@ jobs:
 
   macos:
     runs-on: ${{ matrix.os }}
+    env:
+      # match CMakeLists.txt; the third-party library scripts set no target
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             arch: arm64
             multi: 1
           - os: macos-15-intel
@@ -88,8 +91,8 @@ jobs:
         path: build/dist/chuck-max
 
   collect:
+    # no `if`: a failed build must block the release
     needs: [windows, macos]
-    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.macos.result == 'success') }}
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.ref_name }}
@@ -108,10 +111,6 @@ jobs:
         arm64="all/chuck-max-$TAG-macos-arm64"
         win="all/chuck-max-$TAG-windows-amd64"
         multi="all/chuck-max-$TAG-multi"
-        if [ ! -d "$arm64" ] || [ ! -d "$win" ]; then
-          echo "arm64 or Windows package missing; skipping multi package"
-          exit 0
-        fi
         cp -a "$arm64" "$multi"
         cp "$win"/externals/*.mxe64 "$multi/externals/"
         mkdir -p "$multi/examples/chugins/windows-amd64"
