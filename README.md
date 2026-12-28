@@ -602,6 +602,8 @@ Two UI objects work with `chuck~` through its messages and reply outlet. Both ne
 [chuck~ 2]-------+---> reply outlet back into both
 ```
 
+![ck_code help](https://github.com/shakfu/chuck-max/blob/main/media/ck-code.png)
+
 `ck_code` is an editor box with tree-sitter ChucK highlighting, bracket matching, indentation and word completion. It sends `addcode`, `replacecode` and `remove`:
 
 | Key (Ctrl for Cmd on Windows)  | Action                                          |
@@ -613,6 +615,8 @@ Two UI objects work with `chuck~` through its messages and reply outlet. Both ne
 | Cmd-Backspace                  | remove this box's latest shred                  |
 
 A box owns the shreds named after it: `@shredname`, else the `@file` name, else `untitled-<n>.ck`. Boxes with the same name share shreds. Without the reply cord the box cannot learn its shred ids, so replace adds and remove has nothing to remove. The text is saved in the patcher. `@file` names a `.ck` file, absolute or in the Max search path: when found at load it is read in place of the saved text, and `@autowrite` writes it.
+
+![ck_shreds help](https://github.com/shakfu/chuck-max/blob/main/media/ck-shreds.png)
 
 `ck_shreds` lists every shred in the VM with its id, name and elapsed time, and a button that sends `remove <id>`. It polls with `shreds dump` every `@interval` ms (default 1000) and updates on `shred add` and `shred remove` in between.
 
