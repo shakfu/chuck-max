@@ -1,6 +1,6 @@
 ---
 title: "chuck-max cheatsheet"
-subtitle: "v0.3.0"
+subtitle: "v0.4.0"
 format:
   pdf:
     documentclass: article
@@ -40,10 +40,12 @@ Outlets, left to right: N audio, M tap, one reply (non-signal).
 | Add shred from file, with optional args | `add <file> [arg1 arg2 ..]` | `+ <file> [args]` |
 | Run file as shred (remembers last file) | `run <file>` | |
 | Eval code as shred | `eval <code>` | |
+| Add code as a named shred | `addcode <name> <code>` | |
 | Remove shred | `remove <id>` | `- <id>` |
 | Remove last shred | `remove last` | |
 | Remove all shreds (keeps globals) | `remove all` | `removeall` |
 | Replace shred | `replace <id> <file>` | `= <id> <file>` |
+| Replace shred with named code | `replacecode <id> <name> <code>` | |
 | Abort the shred executing inside the VM | `abort` | |
 | List running shreds | `status` | |
 | Clear VM (globals and types too) | `clear vm` | `reset` |
@@ -70,6 +72,7 @@ Outlets, left to right: N audio, M tap, one reply (non-signal).
 | List all VM parameters | `param` |
 | Get / set a VM parameter | `param <name>` / `param <name> <value>` |
 | List shreds, or ready/blocked ones | `shreds` / `shreds ready` / `shreds blocked` |
+| List shreds to the reply outlet | `shreds dump` |
 | Shred detail | `shreds <id>` |
 | Shred id queries | `shreds highest` / `last` / `next` / `count` |
 | Get / set adaptive block size (0 off) | `adaptive` / `adaptive <size>` |
@@ -88,13 +91,14 @@ Outlets, left to right: N audio, M tap, one reply (non-signal).
 
 : {tbl-colwidths="[50,50]"}
 
-In ChucK: `global Gain g => blackhole; 1 => g.buffered;`. Each sub-channel of a multichannel UGen needs its own `buffered` flag.
+In ChucK: `global Gain g => blackhole;`. `tap` sets `buffered` on the UGen and each of its channels.
 
 ## Globals and events
 
 | Action | ChucK | Max msg |
 | :--- | :--- | :--- |
 | Set global (untyped; must match declared type) | `global` variable | `<name> <value>` |
+| Set a whole array (typed by its first element) | `global` array | `<name> v1 v2 ..` |
 | List globals (console and reply outlet) | `global` variable | `globals` |
 | Trigger event | `global Event` | `sig <name>` |
 | Trigger event, all waiting shreds | `global Event` | `broadcast <name>` |
@@ -128,13 +132,30 @@ In ChucK: `global Gain g => blackhole; 1 => g.buffered;`. Each sub-channel of a 
 | :--- | :--- |
 | `val <name> <value...>` | a `get` completes |
 | `event <name>` | a listened event fires |
-| `shred add <id>` / `shred remove <id>` | a shred is sporked or removed |
+| `shred add <id> <name>` / `shred remove <id>` | a shred is sporked or removed |
+| `shred dump <id> <name> <elapsed> ...` | in reply to `shreds dump`; one triple per shred, seconds of VM time |
 | `global <name> <type>` | one per variable, in reply to `globals` |
 | `msg <name> <args...>` | a shred calls `Host.msg()` |
 
 : {tbl-colwidths="[40,60]"}
 
 Route with `[route val event shred global msg]`. Replies are queued on the audio thread and flushed on the main thread; the queue drops when full.
+
+## Editor and shred monitor
+
+Wire each box's outlet to `chuck~`'s inlet, and `chuck~`'s reply outlet back to the box's inlet.
+
+| `ck_code` key (Ctrl for Cmd on Windows) | Action |
+| :--- | :--- |
+| Cmd-Shift-Return | add the selection, else the buffer, as a new shred |
+| Cmd-Return | add the selection, else the top-level statements on the caret's line |
+| Shift-Return | add the selection, else the caret's line |
+| Cmd-\\ | replace this box's latest shred with the buffer |
+| Cmd-Backspace | remove this box's latest shred |
+
+: {tbl-colwidths="[40,60]"}
+
+`ck_code` names shreds after `@shredname`, else the `@file` name, else `untitled-<n>.ck`. `ck_shreds` lists every shred with a remove button, polling every `@interval` ms (default 1000, 0 off).
 
 ## Host classes (ChucK side)
 

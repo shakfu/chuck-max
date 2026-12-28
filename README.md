@@ -2,7 +2,7 @@
 
 ![chuck~ help](https://github.com/shakfu/chuck-max/blob/main/media/screenshot-min.png)
 
-This cross-platform project combines the power of [ChucK](https://chuck.stanford.edu) audio programming with the flexibility of [Max/MSP](https://cycling74.com). It includes a custom Max/MSP object, `chuck~`, that runs version `1.5.5.9-dev (chai)` of the ChucK engine for real-time sound synthesis and audio processing.
+This cross-platform project combines the power of [ChucK](https://chuck.stanford.edu) audio programming with the flexibility of [Max/MSP](https://cycling74.com). It includes a custom Max/MSP object, `chuck~`, that runs version `1.5.5.9-dev (chai)` of the ChucK engine for real-time sound synthesis and audio processing, and two UI objects: `ck_code`, a ChucK editor, and `ck_shreds`, a shred monitor.
 
 ## Quick Start
 
@@ -620,7 +620,7 @@ A box owns the shreds named after it: `@shredname`, else the `@file` name, else 
 
 `ck_shreds` lists every shred in the VM with its id, name and elapsed time, and a button that sends `remove <id>`. It polls with `shreds dump` every `@interval` ms (default 1000) and updates on `shred add` and `shred remove` in between.
 
-See `help/ck_code.maxhelp`, `help/ck_shreds.maxhelp` and `patchers/tests/test_ck_code.maxpat`.
+See `help/ck_code.maxhelp` and `help/ck_shreds.maxhelp`. Both objects also appear together in `help/chuck~.maxhelp`, `patchers/live_coding.maxpat` and `patchers/tests/test_ck_code.maxpat`.
 
 ### Adaptive Block Processing
 

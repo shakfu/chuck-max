@@ -18,15 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ---
 
-## [Unreleased]
-
-### Changed
-
-- `ck_code` is rebuilt on [mx-code](https://github.com/shakfu/mx-code), a submodule at `source/thirdparty/mx-code`, which supplies the editor and the Max box; `ck_code` keeps the ChucK syntax rules and shred ownership. Its sources are a copy of `ck_code` in [mx-code-adapters](https://github.com/shakfu/mx-code-adapters). The grammar moved to `source/thirdparty/tree-sitter-chuck`.
-
-- `ck_code` keys follow the mx-code editors: Cmd-Shift-Return adds the buffer (was Cmd-Return), Cmd-Return adds the block (was Shift-Return), Shift-Return adds the line, and Cmd-\ alone replaces (Cmd-Shift-Return no longer does).
-
-- `ck_code` `@file` is found in the Max search path, and a file found at load wins over the text saved in the patcher.
+## [0.4.0]
 
 ### Added
 
@@ -34,9 +26,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 - Added `addcode <name> <code>` and `replacecode <id> <name> <code>`: `add` and `replace` for code instead of a file. The shred is named `<name>` rather than `<compiled.code>`, so a patch can tell code shreds apart. `replacecode` keeps the id.
 
-- Added `ck_code`, an in-patch ChucK editor box (`source/projects/ck_code/`). It highlights with a patched [tree-sitter-chuck](https://github.com/tymbalodeon/tree-sitter-chuck) grammar and sends `addcode`, `replacecode` and `remove` to `chuck~`: Cmd-Return adds the buffer or selection, Shift-Return the top-level item under the caret, Cmd-\ or Cmd-Shift-Return replaces this box's latest shred, Cmd-Backspace removes it. Shreds are named after `@shredname`, else the `@file` name, else `untitled-<n>.ck`. Connect `chuck~`'s reply outlet back to the box's inlet: it claims the shreds that carry its name, so boxes editing the same file share them. The editor core is vendored from `py_code` (`source/projects/ck_code/LICENSE.md`). On Windows, Ctrl stands in for Cmd; the clipboard is Win32 and the file panels are Max's own dialogs.
+- Added `ck_code`, an in-patch ChucK editor box (`source/projects/ck_code/`), built on [mx-code](https://github.com/shakfu/mx-code) with a patched [tree-sitter-chuck](https://github.com/tymbalodeon/tree-sitter-chuck) grammar. It sends `addcode`, `replacecode` and `remove` to `chuck~`: Cmd-Shift-Return adds the selection or buffer, Cmd-Return the selection or the top-level statements on the caret's line, Shift-Return the selection or line, Cmd-\ replaces this box's latest shred, Cmd-Backspace removes it (Ctrl for Cmd on Windows). Shreds are named after `@shredname`, else the `@file` name, else `untitled-<n>.ck`. Connect `chuck~`'s reply outlet back to the box's inlet: it claims the shreds that carry its name, so boxes with the same name share them. `@file` is found in the Max search path, and a file found at load wins over the text saved in the patcher.
 
 - Added `ck_shreds`, a box listing `chuck~`'s shreds: id, name, elapsed VM time and a remove button that sends `remove <id>`. Connect its outlet to `chuck~` and `chuck~`'s reply outlet to its inlet. It polls with `shreds dump` every `@interval` ms (default 1000, 0 = off) and updates on `shred add` and `shred remove` in between. Between dumps, the time column advances only while DSP is on, since VM time stops with it. `patchers/tests/test_ck_code.maxpat` wires two `ck_code` boxes and a `ck_shreds` to one `chuck~`.
+
+- Added `patchers/live_coding.maxpat`, a demo with two `ck_code` boxes and a `ck_shreds` on one `chuck~`.
 
 ### Changed
 
