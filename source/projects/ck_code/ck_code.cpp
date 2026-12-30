@@ -143,6 +143,8 @@ static void init(t_class *c) {
 		class_addmethod(c, (method)ck_code_ignore, sel, A_GIMME, 0);
 
 	CLASS_ATTR_SYM(c, "shredname", 0, t_ck_code, shredname);
+	CLASS_ATTR_LABEL(c, "shredname", 0, "Shred Name");
+	CLASS_ATTR_CATEGORY(c, "shredname", 0, "Behavior");
 	CLASS_ATTR_ACCESSORS(c, "shredname", NULL, shredname_set);
 	CLASS_ATTR_SAVE(c, "shredname", 0);
 }
@@ -162,5 +164,8 @@ void ext_main(void *r) {
 	s.color_attrs[RoleType] = "classcolor";
 	s.color_attrs[RoleMeta] = "directivecolor";
 	s.color_attrs[RoleSpecial] = "selfcolor";
+	s.color_labels[RoleType] = "Class Color";
+	s.color_labels[RoleMeta] = "Directive Color";
+	s.color_labels[RoleSpecial] = "Self Color";
 	register_class(s);
 }
