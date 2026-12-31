@@ -1178,14 +1178,23 @@
                         "boxes": [
                             {
                                 "box": {
-                                    "id": "obj-54",
-                                    "linecount": 4,
+                                    "id": "obj-10",
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 752.25, 293.0, 94.0, 60.0 ],
-                                    "presentation_linecount": 4,
-                                    "text": "The controls change params in the default patch"
+                                    "patching_rect": [ 802.0, 487.0, 45.0, 20.0 ],
+                                    "text": "reverb"
+                                }
+                            },
+                            {
+                                "box": {
+                                    "id": "obj-54",
+                                    "linecount": 5,
+                                    "maxclass": "comment",
+                                    "numinlets": 1,
+                                    "numoutlets": 0,
+                                    "patching_rect": [ 752.0, 355.0, 95.0, 74.0 ],
+                                    "text": "The controls below change params in the default test.ck patch"
                                 }
                             },
                             {
@@ -1196,7 +1205,7 @@
                                     "numoutlets": 2,
                                     "outlettype": [ "", "float" ],
                                     "parameter_enable": 1,
-                                    "patching_rect": [ 753.0, 471.5, 27.0, 37.0 ],
+                                    "patching_rect": [ 753.0, 540.0, 27.0, 37.0 ],
                                     "saved_attribute_attributes": {
                                         "valueof": {
                                             "parameter_longname": "live.dial[4]",
@@ -1220,7 +1229,7 @@
                                     "numoutlets": 2,
                                     "outlettype": [ "", "float" ],
                                     "parameter_enable": 1,
-                                    "patching_rect": [ 753.0, 363.0, 27.0, 37.0 ],
+                                    "patching_rect": [ 753.0, 442.0, 27.0, 37.0 ],
                                     "saved_attribute_attributes": {
                                         "valueof": {
                                             "parameter_longname": "live.dial[3]",
@@ -1243,7 +1252,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 753.0, 408.0, 44.0, 22.0 ],
+                                    "patching_rect": [ 753.0, 487.0, 44.0, 22.0 ],
                                     "text": "wet $1"
                                 }
                             },
@@ -1254,7 +1263,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 753.0, 516.0, 102.0, 22.0 ],
+                                    "patching_rect": [ 753.0, 584.0, 102.0, 22.0 ],
                                     "text": "freq_multiplier $1"
                                 }
                             },
@@ -1306,12 +1315,12 @@
                             {
                                 "box": {
                                     "id": "obj-108",
-                                    "linecount": 6,
+                                    "linecount": 9,
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 753.0, 145.0, 92.5, 87.0 ],
-                                    "text": "Move this dial, increase it above 0 and add the code in the editor. Try different values."
+                                    "patching_rect": [ 753.0, 145.0, 94.0, 127.0 ],
+                                    "text": "Move this dial, increase it above 0 and add the code in the editor. Try different values for the karplus-str.ck patch"
                                 }
                             },
                             {
@@ -1374,7 +1383,7 @@
                             },
                             {
                                 "box": {
-                                    "ck_code_caret": 0,
+                                    "ck_code_caret": 147,
                                     "ck_code_scroll": 0.0,
                                     "ck_code_text": "global float length;\n\nNoise imp => OneZero lowpass => dac;\nlowpass => Delay delay => lowpass;\n.99999 => float R;\nlength => float L;\nL::samp => delay.delay;\nMath.pow( R, L ) => delay.gain;\n-1 => lowpass.zero;\n1 => imp.gain;\nL::samp => now;\n0 => imp.gain;\n(Math.log(.0001) / Math.log(R))::samp => now;\n\n",
                                     "file": "karplus-str.ck",
@@ -2329,14 +2338,14 @@
                             {
                                 "patchline": {
                                     "destination": [ "obj-43", 0 ],
-                                    "midpoints": [ 762.5, 446.1640625, 741.36328125, 446.1640625, 741.36328125, 684.0, 741.5, 684.0 ],
+                                    "midpoints": [ 762.5, 529.3125, 741.36328125, 529.3125, 741.36328125, 684.0, 741.5, 684.0 ],
                                     "source": [ "obj-14", 0 ]
                                 }
                             },
                             {
                                 "patchline": {
                                     "destination": [ "obj-43", 0 ],
-                                    "midpoints": [ 762.5, 558.67578125, 741.5, 558.67578125 ],
+                                    "midpoints": [ 762.5, 626.4609375, 741.5, 626.4609375 ],
                                     "source": [ "obj-15", 0 ]
                                 }
                             },
