@@ -9,7 +9,7 @@
             "modernui": 1
         },
         "classnamespace": "box",
-        "rect": [ 87.0, 104.0, 878.0, 744.0 ],
+        "rect": [ 224.0, 109.0, 878.0, 744.0 ],
         "showrootpatcherontab": 0,
         "showontab": 0,
         "boxes": [
@@ -1173,7 +1173,7 @@
                             "modernui": 1
                         },
                         "classnamespace": "box",
-                        "rect": [ 87.0, 130.0, 878.0, 718.0 ],
+                        "rect": [ 224.0, 135.0, 878.0, 718.0 ],
                         "showontab": 1,
                         "boxes": [
                             {
@@ -1194,7 +1194,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 0,
                                     "patching_rect": [ 752.0, 355.0, 95.0, 74.0 ],
-                                    "text": "The controls below change params in the default test.ck patch"
+                                    "text": "The controls below change params in the default test.ck patch."
                                 }
                             },
                             {
@@ -1320,7 +1320,7 @@
                                     "numinlets": 1,
                                     "numoutlets": 0,
                                     "patching_rect": [ 753.0, 145.0, 94.0, 127.0 ],
-                                    "text": "Move this dial, increase it above 0 and add the code in the editor. Try different values for the karplus-str.ck patch"
+                                    "text": "Move the dial above, turn it above 0 and add the code in the editor to the left. Try different values for the karplus-str.ck patch."
                                 }
                             },
                             {
@@ -1365,7 +1365,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 576.0, 40.0, 29.5, 22.0 ],
+                                    "patching_rect": [ 573.0, 40.0, 29.5, 22.0 ],
                                     "text": "add"
                                 }
                             },
@@ -1421,12 +1421,12 @@
                             {
                                 "box": {
                                     "id": "obj-73",
-                                    "linecount": 3,
+                                    "linecount": 4,
                                     "maxclass": "comment",
                                     "numinlets": 1,
                                     "numoutlets": 0,
-                                    "patching_rect": [ 155.0, 456.0, 152.0, 47.0 ],
-                                    "text": "First start here: hit the run button and then change the two top left sliders .."
+                                    "patching_rect": [ 155.0, 456.0, 152.0, 60.0 ],
+                                    "text": "First start here: hit the run button and then change the two dials in the bottom right corner of the patch."
                                 }
                             },
                             {
@@ -1726,7 +1726,7 @@
                                     "numinlets": 2,
                                     "numoutlets": 1,
                                     "outlettype": [ "" ],
-                                    "patching_rect": [ 541.0, 424.0, 129.0, 22.0 ],
+                                    "patching_rect": [ 566.0, 424.0, 129.0, 22.0 ],
                                     "text": "= 1 effects/autotune.ck"
                                 }
                             },
@@ -2708,18 +2708,21 @@
                             {
                                 "patchline": {
                                     "destination": [ "obj-79", 0 ],
+                                    "midpoints": [ 582.5, 63.0, 352.5, 63.0 ],
                                     "source": [ "obj-82", 0 ]
                                 }
                             },
                             {
                                 "patchline": {
                                     "destination": [ "obj-79", 0 ],
+                                    "midpoints": [ 621.5, 63.0, 352.5, 63.0 ],
                                     "source": [ "obj-84", 0 ]
                                 }
                             },
                             {
                                 "patchline": {
                                     "destination": [ "obj-79", 0 ],
+                                    "midpoints": [ 676.5, 63.0, 352.5, 63.0 ],
                                     "source": [ "obj-86", 0 ]
                                 }
                             },
